@@ -45,7 +45,8 @@ test('pulls, removes merged items on confirm, then removes selected worktrees wi
   assert.equal(await purge(ui, wip), 0);
 
   assert.ok(has(ui.logs, 'success: Up to date: main'));
-  assert.ok(has(ui.logs, 'warn: Could not fast-forward feat-wip'));
+  assert.ok(!has(ui.logs, 'Could not fast-forward'), 'failures are not listed individually');
+  assert.ok(has(ui.logs, 'info: 4 worktree(s) not fast-forwarded'));
   assert.ok(has(ui.logs, `success: Removed worktree ${merged}`));
   assert.ok(has(ui.logs, 'success: Removed branch feat-done'));
   assert.ok(has(ui.logs, 'success: Removed branch feat-wip'), 'selected worktree takes its branch with it');

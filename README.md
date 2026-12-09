@@ -5,7 +5,7 @@
 
 1. **Fail early** if you are not in a git repository or it has no linked worktrees.
 2. **Fast-forward** every checked-out branch (`git pull --ff-only` in each worktree).
-   Branches that cannot fast-forward (no upstream, diverged, dirty) are reported and left alone.
+   Branches that cannot fast-forward (no upstream, diverged, dirty) are left alone and counted in one summary line.
 3. **Remove fully merged work, with confirmation.** It lists the branches merged into
    `origin/HEAD` (or the main worktree's branch if there's no remote HEAD), plus their worktrees,
    and asks before removing them. Worktrees with uncommitted changes are never forced here.

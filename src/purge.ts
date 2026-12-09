@@ -34,11 +34,12 @@ function fail(ui: Ui, message: string): number {
 }
 
 function pullAll(ui: Ui, worktrees: Worktree[]): void {
+  let skipped = 0;
   for (const { path, branch } of worktrees.filter((w) => w.branch)) {
-    const r = git(path, 'pull', '--ff-only', '--quiet');
-    if (r.ok) ui.log.success(`Up to date: ${branch}`);
-    else ui.log.warn(`Could not fast-forward ${branch}: ${r.err}`);
+    if (git(path, 'pull', '--ff-only', '--quiet').ok) ui.log.success(`Up to date: ${branch}`);
+    else skipped++;
   }
+  if (skipped) ui.log.info(`${skipped} worktree(s) not fast-forwarded (no upstream, diverged or dirty).`);
 }
 
 async function removeMerged(ui: Ui, root: string, base: string, keep: Set<string>, removed: Removed): Promise<void> {
