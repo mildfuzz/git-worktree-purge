@@ -8,7 +8,9 @@ Thanks for helping! This project aims to stay **small and obvious**. Please read
 npm install
 ```
 
-Node ≥ 24 is required. It runs TypeScript directly, so there is no build step. Tests use the built-in
+Node ≥ 24 is required. It runs TypeScript directly, so development needs no build step. Published
+installs run `prepare`, which compiles `src/` to `dist/` because Node won't strip types inside `node_modules`.
+To try the installed command locally, run `npm link` and then `git purge`. Tests use the built-in
 `node:test` runner and its coverage, which reports **branch** coverage.
 
 ## Checks (all must pass)
@@ -24,8 +26,7 @@ Node ≥ 24 is required. It runs TypeScript directly, so there is no build step.
 ```
 src/git.ts       thin wrapper over the git CLI + worktree/branch queries
 src/purge.ts     the purge flow; takes a `Ui` (subset of @clack/prompts) so it is testable
-src/cli.ts       entrypoint: wires real @clack/prompts into purge(), no logic
-scripts/init.ts  `npm run init`: installs the global `git purge` alias
+src/cli.ts       entrypoint and `git-purge` bin: wires real @clack/prompts into purge(), no logic
 test/            integration tests against real throwaway git repos
 ```
 

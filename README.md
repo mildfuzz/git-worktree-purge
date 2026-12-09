@@ -18,13 +18,13 @@ The default branch and the main worktree's branch are never offered for removal.
 
 ## Install
 
-Requires Node.js ≥ 24 (it runs the TypeScript directly, with no build step) and git.
+Requires Node.js ≥ 24 and git. You don't need to clone the repo.
+
+Install it globally. This puts a `git-purge` executable on your PATH, and git runs any `git-<name>`
+executable on your PATH as `git <name>`:
 
 ```sh
-git clone <this repo> git-worktree-purge
-cd git-worktree-purge
-npm install
-npm run init   # adds a global `git purge` alias pointing at this checkout
+npm install -g github:mildfuzz/git-worktree-purge
 ```
 
 Then, inside any repository with worktrees:
@@ -33,7 +33,16 @@ Then, inside any repository with worktrees:
 git purge
 ```
 
-To uninstall: `git config --global --unset alias.purge`.
+Or run it once without installing:
+
+```sh
+npx github:mildfuzz/git-worktree-purge
+```
+
+npm builds the package during install (the `prepare` script compiles `src/` to `dist/`), so installing
+straight from GitHub works.
+
+To uninstall: `npm uninstall -g git-worktree-purge`.
 
 ## Why
 

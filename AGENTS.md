@@ -5,7 +5,7 @@ which this file builds on.
 
 ## What this is
 
-A TypeScript CLI run directly by Node ≥ 24 (no build step) (`git purge`) that fast-forwards all worktrees, removes fully merged
+A TypeScript CLI (`git purge`, shipped as the `git-purge` bin). It runs directly on Node ≥ 24 in development and is compiled to `dist/` by `prepare` for installs. It fast-forwards all worktrees, removes fully merged
 branches and worktrees after confirmation, then lets the user multi-select further worktrees and
 branches to force-remove. UI uses `@clack/prompts`.
 
@@ -21,12 +21,13 @@ npm run fallow     # must report no issues
 
 - `src/purge.ts` must never import `@clack/prompts` at runtime. Only a `type` import is allowed.
   The real UI is injected from `src/cli.ts` so tests can pass `fakeUi()` from `test/helpers.ts`.
-- `src/cli.ts` and `scripts/init.ts` stay branch-light. They are covered by subprocess tests in `test/cli.test.ts`.
+- `src/cli.ts` stays branch-light. It is covered by a subprocess test in `test/cli.test.ts`.
 - All git access goes through `git()` in `src/git.ts`. Run commands against the **main worktree path**
   so the flow keeps working after the current worktree is removed.
 - List branches with `for-each-ref refs/heads/`, not `git branch`, which lists a detached HEAD as a branch.
 - Tests use real git repos in temp dirs, isolated from user config (`GIT_CONFIG_GLOBAL=/dev/null`, set in
   `test/helpers.ts`). Don't mock git.
 - Never use `--force` in the confirmed merged-cleanup step. Forcing is only for items the user explicitly selected.
-- Use Node-strippable TypeScript (no enums/namespaces/parameter properties) and `.ts` import extensions.
+- Use Node-strippable TypeScript (no enums/namespaces/parameter properties) and `.ts` import extensions
+  (`tsconfig.build.json` rewrites them to `.js` in `dist/`).
 - Don't add dependencies, config files or abstractions unless a task needs them. fallow will flag dead code.
