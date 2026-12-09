@@ -29,5 +29,6 @@ npm run fallow     # must report no issues
   `test/helpers.ts`). Don't mock git.
 - Never use `--force` in the confirmed merged-cleanup step. Forcing is only for items the user explicitly selected.
 - Use Node-strippable TypeScript (no enums/namespaces/parameter properties) and `.ts` import extensions
-  (`tsconfig.build.json` rewrites them to `.js` in `dist/`).
+  (`scripts/build.ts` rewrites them to `.js` in `dist/`).
+- Keep `scripts/build.ts` dependency-free: `npm install -g` from git runs `prepare` without dev dependencies.
 - Don't add dependencies, config files or abstractions unless a task needs them. fallow will flag dead code.

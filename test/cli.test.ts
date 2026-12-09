@@ -13,3 +13,10 @@ test('cli exits non-zero outside a git repository', () => {
   assert.equal(r.status, 1);
   assert.match(r.stdout, /Not inside a git repository/);
 });
+
+test('build emits runnable JavaScript in dist', () => {
+  assert.equal(run('scripts/build.ts', root).status, 0);
+  const r = run('dist/cli.js', tempDir());
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /Not inside a git repository/);
+});

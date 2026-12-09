@@ -9,7 +9,9 @@ npm install
 ```
 
 Node ≥ 24 is required. It runs TypeScript directly, so development needs no build step. Published
-installs run `prepare`, which compiles `src/` to `dist/` because Node won't strip types inside `node_modules`.
+installs run `prepare` (`scripts/build.ts`), which strips types from `src/` into `dist/` using Node's built-in
+`stripTypeScriptTypes`, because Node won't strip types inside `node_modules`. The build needs no dependencies, which
+matters because `npm install -g <git url>` runs `prepare` without installing dev dependencies.
 To try the installed command locally, run `npm link` and then `git purge`. Tests use the built-in
 `node:test` runner and its coverage, which reports **branch** coverage.
 
@@ -26,6 +28,7 @@ To try the installed command locally, run `npm link` and then `git purge`. Tests
 ```
 src/git.ts       thin wrapper over the git CLI + worktree/branch queries
 src/purge.ts     the purge flow; takes a `Ui` (subset of @clack/prompts) so it is testable
+scripts/build.ts dependency-free build used by `prepare`
 src/cli.ts       entrypoint and `git-purge` bin: wires real @clack/prompts into purge(), no logic
 test/            integration tests against real throwaway git repos
 ```
