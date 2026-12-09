@@ -1,0 +1,32 @@
+# Agent guide
+
+Guidance for AI coding agents working in this repository. Humans should read CONTRIBUTING.md,
+which this file builds on.
+
+## What this is
+
+A Bun-executed TypeScript CLI (`git purge`) that fast-forwards all worktrees, removes fully merged
+branches and worktrees after confirmation, then lets the user multi-select further worktrees and
+branches to force-remove. UI uses `@clack/prompts`.
+
+## Before you finish any change, run all of these
+
+```sh
+bun run test       # must stay at 100% line/branch/function coverage (enforced by thresholds)
+bun run typecheck
+bun run fallow     # must report no issues
+```
+
+## Rules
+
+- `src/purge.ts` must never import `@clack/prompts` at runtime. Only a `type` import is allowed.
+  The real UI is injected from `src/cli.ts` so tests can pass `fakeUi()` from `test/helpers.ts`.
+- `src/cli.ts` and `scripts/init.ts` stay branch-light. They are covered by subprocess tests in `test/cli.test.ts`.
+- All git access goes through `git()` in `src/git.ts`. Run commands against the **main worktree path**
+  so the flow keeps working after the current worktree is removed.
+- List branches with `for-each-ref refs/heads/`, not `git branch`, which lists a detached HEAD as a branch.
+- Tests use real git repos in temp dirs, isolated from user config (`GIT_CONFIG_GLOBAL=/dev/null`, set in
+  `test/helpers.ts`). Don't mock git.
+- Never use `--force` in the confirmed merged-cleanup step. Forcing is only for items the user explicitly selected.
+- Use Node-strippable TypeScript (no enums/namespaces/parameter properties) and `.ts` import extensions.
+- Don't add dependencies, config files or abstractions unless a task needs them. fallow will flag dead code.

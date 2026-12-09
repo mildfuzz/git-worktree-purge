@@ -1,0 +1,26 @@
+{
+  "name": "git-worktree-purge",
+  "version": "0.1.0",
+  "description": "Interactive git command that fast-forwards worktrees and purges merged or unwanted branches and worktrees",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "init": "bun scripts/init.ts",
+    "start": "bun src/cli.ts",
+    "test": "node --test --experimental-test-coverage --test-coverage-include='src/**' --test-coverage-include='scripts/**' --test-coverage-branches=100 --test-coverage-lines=100 --test-coverage-functions=100 'test/*.test.ts'",
+    "typecheck": "tsc --noEmit",
+    "fallow": "fallow"
+  },
+  "dependencies": {
+    "@clack/prompts": "^1.9.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "fallow": "^3.55.0",
+    "typescript": "^5.9.0"
+  },
+  "engines": {
+    "bun": ">=1.2",
+    "node": ">=24"
+  }
+}
