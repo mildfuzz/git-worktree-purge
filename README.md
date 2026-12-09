@@ -18,13 +18,13 @@ The default branch and the main worktree's branch are never offered for removal.
 
 ## Install
 
-Requires [Bun](https://bun.sh) ≥ 1.2 and git.
+Requires Node.js ≥ 24 (it runs the TypeScript directly, with no build step) and git.
 
 ```sh
 git clone <this repo> git-worktree-purge
 cd git-worktree-purge
-bun install
-bun run init   # adds a global `git purge` alias pointing at this checkout
+npm install
+npm run init   # adds a global `git purge` alias pointing at this checkout
 ```
 
 Then, inside any repository with worktrees:

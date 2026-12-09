@@ -5,19 +5,19 @@ Thanks for helping! This project aims to stay **small and obvious**. Please read
 ## Setup
 
 ```sh
-bun install
+npm install
 ```
 
-Node ≥ 24 is also needed. Tests run under Node because its built-in coverage reports **branch**
-coverage and Bun's does not. Node 24 runs TypeScript directly, so there is no build step.
+Node ≥ 24 is required. It runs TypeScript directly, so there is no build step. Tests use the built-in
+`node:test` runner and its coverage, which reports **branch** coverage.
 
 ## Checks (all must pass)
 
 | Command             | What it enforces                                                                    |
 | ------------------- | ----------------------------------------------------------------------------------- |
-| `bun run test`      | `node --test` with **100% line, branch and function coverage** (the run fails otherwise) |
-| `bun run typecheck` | `tsc --noEmit`, strict mode                                                         |
-| `bun run fallow`    | [fallow](https://fallow.tools): no dead code, no duplication, healthy complexity    |
+| `npm test`          | `node --test` with **100% line, branch and function coverage** (the run fails otherwise) |
+| `npm run typecheck` | `tsc --noEmit`, strict mode                                                         |
+| `npm run fallow`    | [fallow](https://fallow.tools): no dead code, no duplication, healthy complexity    |
 
 ## Layout
 
@@ -25,7 +25,7 @@ coverage and Bun's does not. Node 24 runs TypeScript directly, so there is no bu
 src/git.ts       thin wrapper over the git CLI + worktree/branch queries
 src/purge.ts     the purge flow; takes a `Ui` (subset of @clack/prompts) so it is testable
 src/cli.ts       entrypoint: wires real @clack/prompts into purge(), no logic
-scripts/init.ts  `bun run init`: installs the global `git purge` alias
+scripts/init.ts  `npm run init`: installs the global `git purge` alias
 test/            integration tests against real throwaway git repos
 ```
 

@@ -20,7 +20,7 @@ test('init registers the git purge alias', () => {
   const config = join(tempDir(), 'gitconfig');
   const r = run('scripts/init.ts', tempDir(), { GIT_CONFIG_GLOBAL: config });
   assert.equal(r.status, 0);
-  assert.equal(git(root, 'config', '--file', config, 'alias.purge').out, `!bun "${join(root, 'src/cli.ts')}"`);
+  assert.equal(git(root, 'config', '--file', config, 'alias.purge').out, `!node "${join(root, 'src/cli.ts')}"`);
 });
 
 test('init reports failures', () => {

@@ -1,4 +1,4 @@
-#!/usr/bin/env bun
+#!/usr/bin/env node
 import * as clack from '@clack/prompts';
 import { purge } from './purge.ts';
 

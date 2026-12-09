@@ -5,16 +5,16 @@ which this file builds on.
 
 ## What this is
 
-A Bun-executed TypeScript CLI (`git purge`) that fast-forwards all worktrees, removes fully merged
+A TypeScript CLI run directly by Node ≥ 24 (no build step) (`git purge`) that fast-forwards all worktrees, removes fully merged
 branches and worktrees after confirmation, then lets the user multi-select further worktrees and
 branches to force-remove. UI uses `@clack/prompts`.
 
 ## Before you finish any change, run all of these
 
 ```sh
-bun run test       # must stay at 100% line/branch/function coverage (enforced by thresholds)
-bun run typecheck
-bun run fallow     # must report no issues
+npm test           # must stay at 100% line/branch/function coverage (enforced by thresholds)
+npm run typecheck
+npm run fallow     # must report no issues
 ```
 
 ## Rules
