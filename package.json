@@ -2,6 +2,7 @@
   "name": "git-worktree-purge",
   "version": "0.1.0",
   "description": "Interactive git command that fast-forwards worktrees and purges merged or unwanted branches and worktrees",
+  "license": "MIT",
   "type": "module",
   "private": true,
   "scripts": {
