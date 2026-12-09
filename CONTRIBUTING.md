@@ -10,8 +10,9 @@ npm install
 
 Node ≥ 24 is required. It runs TypeScript directly, so development needs no build step. Published
 installs run the committed `dist/`, because Node won't strip types inside `node_modules`. **After changing `src/`, run
-`npm run build` and commit `dist/` too.** A test fails if `dist/` is stale. `dist/` is committed rather than built
-in a `prepare` script because `npm install -g <git url>` breaks on packages that have `prepare`.
+`npm run dist` and commit `dist/` too.** A test fails if `dist/` is stale. `dist/` is committed rather than built
+in a `prepare` script because `npm install -g <git url>` breaks on packages that have a `prepare`, `build`, `install`,
+`preinstall`, `postinstall` or `prepack` script. Don't add any of those.
 To try the installed command locally, run `npm link` and then `git purge`. Tests use the built-in
 `node:test` runner and its coverage, which reports **branch** coverage.
 
@@ -28,7 +29,7 @@ To try the installed command locally, run `npm link` and then `git purge`. Tests
 ```
 src/git.ts       thin wrapper over the git CLI + worktree/branch queries
 src/purge.ts     the purge flow; takes a `Ui` (subset of @clack/prompts) so it is testable
-scripts/build.ts `npm run build`: strips types from src/ into dist/ (Node built-in, no deps)
+scripts/build.ts `npm run dist`: strips types from src/ into dist/ (Node built-in, no deps)
 dist/            committed build output; the `git-purge` bin
 src/cli.ts       entrypoint and `git-purge` bin: wires real @clack/prompts into purge(), no logic
 test/            integration tests against real throwaway git repos

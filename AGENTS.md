@@ -30,6 +30,6 @@ npm run fallow     # must report no issues
 - Never use `--force` in the confirmed merged-cleanup step. Forcing is only for items the user explicitly selected.
 - Use Node-strippable TypeScript (no enums/namespaces/parameter properties) and `.ts` import extensions
   (`scripts/build.ts` rewrites them to `.js` in `dist/`).
-- After editing `src/`, run `npm run build` and commit `dist/`. Never edit `dist/` by hand. Don't add a `prepare`
-  script, because it breaks `npm install -g` from git.
+- After editing `src/`, run `npm run dist` and commit `dist/`. Never edit `dist/` by hand. Don't add `prepare`, `build`,
+  `install`, `preinstall`, `postinstall` or `prepack` scripts, because they break `npm install -g` from git.
 - Don't add dependencies, config files or abstractions unless a task needs them. fallow will flag dead code.
