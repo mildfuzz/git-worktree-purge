@@ -9,10 +9,13 @@
 3. **Remove fully merged work, with confirmation.** It lists the branches merged into
    `origin/HEAD` (or the main worktree's branch if there's no remote HEAD), plus their worktrees,
    and asks before removing them. Worktrees with uncommitted changes are never forced here.
-4. **Let you pick anything else to remove.** A multi-select lists the remaining worktrees and
-   branches. Selected items are removed **even if they have unmerged commits or local changes**.
-   Removing a branch also removes any worktree that has it checked out, and you get a warning
-   for each one.
+4. **Pick worktrees to remove (step 1).** A multi-select lists the remaining linked worktrees.
+   Selected worktrees are removed along with their branches, **even with unmerged commits or
+   local changes**. Select nothing to skip.
+5. **Pick branches to remove (step 2).** A multi-select lists the remaining branches. Selected
+   branches are removed along with any worktree that has them checked out (you get a warning
+   for each). Select nothing to skip.
+6. **Summarise.** It lists the remaining worktrees and branches and how many of each were removed.
 
 The default branch and the main worktree's branch are never offered for removal.
 

@@ -21,7 +21,7 @@ test('fails early when there are no linked worktrees', async () => {
   assert.ok(has(ui.logs, 'error: No linked worktrees found.'));
 });
 
-test('pulls, removes merged items on confirm, then force-removes selections', async () => {
+test('pulls, removes merged items on confirm, then removes selected worktrees and branches with their pairs', async () => {
   const repo = makeRepo(true);
   const merged = addWorktree(repo, 'merged', '-b', 'feat-merged');
   sh(repo, 'branch', 'feat-done');
@@ -30,14 +30,21 @@ test('pulls, removes merged items on confirm, then force-removes selections', as
   const wip = addWorktree(repo, 'wip', '-b', 'feat-wip');
   sh(wip, 'commit', '-q', '--allow-empty', '-m', 'unmerged');
   sh(repo, 'branch', 'stray', 'feat-wip');
+  sh(repo, 'branch', 'spare', 'feat-wip');
   const detached = addWorktree(repo, 'detached', '--detach');
+  const other = addWorktree(repo, 'other', '-b', 'feat-other');
+  sh(other, 'commit', '-q', '--allow-empty', '-m', 'unmerged');
 
   const ui = fakeUi({
     confirm: true,
     select: (values) => {
-      assert.ok(values.includes(`worktree:${detached}`) && values.includes('branch:feat-wip'));
-      assert.ok(!values.includes('branch:main'), 'base branch is protected');
-      return ['branch:feat-wip', 'branch:stray', `worktree:${detached}`];
+      if (values.includes(detached)) {
+        assert.ok(!values.includes(repo), 'main worktree is not offered');
+        return [detached, dirty];
+      }
+      assert.ok(!values.includes('main') && !values.includes('feat-dirty'), 'protected or already removed');
+      assert.ok(values.includes('feat-wip'));
+      return ['feat-wip', 'stray'];
     },
   });
   assert.equal(await purge(ui, wip), 0);
@@ -46,10 +53,24 @@ test('pulls, removes merged items on confirm, then force-removes selections', as
   assert.ok(has(ui.logs, 'warn: Could not fast-forward feat-wip'));
   assert.ok(has(ui.logs, `success: Removed worktree ${merged}`));
   assert.ok(has(ui.logs, 'success: Removed branch feat-done'));
-  assert.ok(has(ui.logs, `warn: Could not remove worktree ${dirty}`), 'dirty worktree is not forced');
+  assert.ok(has(ui.logs, 'success: Removed branch feat-dirty'), 'selected worktree takes its branch with it');
   assert.ok(has(ui.logs, `warn: Also removing worktree ${wip} because branch feat-wip`));
-  assert.deepEqual(paths(repo), [repo, dirty]);
-  assert.deepEqual(listBranches(repo), ['feat-dirty', 'main']);
+  assert.deepEqual(paths(repo), [repo, other]);
+  assert.deepEqual(listBranches(repo), ['feat-other', 'main', 'spare']);
+  assert.ok(has(ui.logs, `Remaining worktrees (2):\n  ${repo} (main)\n  ${other} (feat-other)`));
+  assert.ok(has(ui.logs, 'Remaining branches (3):\n  feat-other\n  main\n  spare'));
+  assert.ok(has(ui.logs, 'success: Removed 4 worktrees and 5 branches.'));
+});
+
+test('never deletes the base branch when it is checked out in a linked worktree', async () => {
+  const repo = makeRepo(true);
+  sh(repo, 'switch', '-q', '--detach');
+  const base = join(repo, '..', 'base');
+  sh(repo, 'worktree', 'add', '-q', base, 'main');
+  const ui = fakeUi({ confirm: true, select: (values) => (values.includes(base) ? [base] : []) });
+  assert.equal(await purge(ui, repo), 0);
+  assert.deepEqual(paths(repo), [repo]);
+  assert.deepEqual(listBranches(repo), ['main']);
 });
 
 test('keeps everything when the user declines and cancels', async () => {
@@ -69,7 +90,7 @@ test('reports when nothing is merged', async () => {
   const ui = fakeUi({ select: () => [] });
   assert.equal(await purge(ui, repo), 0);
   assert.ok(has(ui.logs, 'info: No branches fully merged into main.'));
-  assert.deepEqual(ui.prompts, ['multiselect']);
+  assert.deepEqual(ui.prompts, ['multiselect', 'multiselect']);
   assert.deepEqual(paths(repo), [repo, wip]);
 });
 
@@ -80,6 +101,7 @@ test('uses HEAD as base when the main worktree is detached and skips selection w
   const ui = fakeUi({ confirm: true });
   assert.equal(await purge(ui, repo), 0);
   assert.ok(has(ui.logs, 'Fully merged into HEAD'));
-  assert.ok(has(ui.logs, 'info: Nothing else to remove.'));
+  assert.ok(has(ui.logs, 'info: No linked worktrees left to review.'));
+  assert.ok(has(ui.logs, 'info: No branches left to review.'));
   assert.deepEqual(paths(repo), [repo]);
 });
