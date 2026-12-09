@@ -22,7 +22,6 @@ export async function purge(ui: Ui, cwd: string): Promise<number> {
   const removed: Removed = { worktrees: 0, branches: 0 };
   await removeMerged(ui, main.path, base, keep, removed);
   await removeSelectedWorktrees(ui, main.path, keep, removed);
-  await removeSelectedBranches(ui, main.path, keep, removed);
   summarise(ui, main.path, removed);
   ui.outro('Done');
   return 0;
@@ -57,7 +56,7 @@ async function removeSelectedWorktrees(ui: Ui, root: string, keep: Set<string>, 
   const trees = listWorktrees(root).slice(1);
   if (!trees.length) return ui.log.info('No linked worktrees left to review.');
   const picked = await ui.multiselect({
-    message: 'Step 1/2: select worktrees to remove, with their branches (none selected = skip; unmerged work will be lost)',
+    message: 'Select worktrees to remove, with their branches (none selected = skip; unmerged work will be lost)',
     options: trees.map((w) => ({ value: w.path, label: w.path, hint: w.branch || 'detached' })),
     required: false,
   });
@@ -66,28 +65,6 @@ async function removeSelectedWorktrees(ui: Ui, root: string, keep: Set<string>, 
     const branches = w.branch && !keep.has(w.branch) ? [w.branch] : [];
     remove(ui, root, [w.path], branches, ['--force'], removed);
   }
-}
-
-async function removeSelectedBranches(ui: Ui, root: string, keep: Set<string>, removed: Removed): Promise<void> {
-  const options = listBranches(root)
-    .filter((b) => !keep.has(b))
-    .map((b) => ({ value: b, label: b, hint: worktreeOf(root, b) ?? 'no worktree' }));
-  if (!options.length) return ui.log.info('No branches left to review.');
-  const picked = await ui.multiselect({
-    message: 'Step 2/2: select branches to remove, with their worktrees (none selected = skip; unmerged work will be lost)',
-    options,
-    required: false,
-  });
-  const selected = Array.isArray(picked) ? picked : [];
-  for (const b of selected) {
-    const path = worktreeOf(root, b);
-    if (path) ui.log.warn(`Also removing worktree ${path} because branch ${b} is being removed.`);
-    remove(ui, root, path ? [path] : [], [b], ['--force'], removed);
-  }
-}
-
-function worktreeOf(root: string, branch: string): string | undefined {
-  return listWorktrees(root).find((w, i) => i > 0 && w.branch === branch)?.path;
 }
 
 function remove(ui: Ui, root: string, paths: string[], branches: string[], force: string[], removed: Removed): void {
