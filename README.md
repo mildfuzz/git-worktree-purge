@@ -39,8 +39,7 @@ Or run it once without installing:
 npx github:mildfuzz/git-worktree-purge
 ```
 
-npm builds the package during install (the `prepare` script compiles `src/` to `dist/`), so installing
-straight from GitHub works.
+The compiled `dist/` is committed, so installing straight from GitHub needs no build step.
 
 To uninstall: `npm uninstall -g git-worktree-purge`.
 

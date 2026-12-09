@@ -5,7 +5,7 @@ which this file builds on.
 
 ## What this is
 
-A TypeScript CLI (`git purge`, shipped as the `git-purge` bin). It runs directly on Node ≥ 24 in development and is compiled to `dist/` by `prepare` for installs. It fast-forwards all worktrees, removes fully merged
+A TypeScript CLI (`git purge`, shipped as the `git-purge` bin). It runs directly on Node ≥ 24 in development and ships a committed `dist/` build for installs. It fast-forwards all worktrees, removes fully merged
 branches and worktrees after confirmation, then lets the user multi-select further worktrees and
 branches to force-remove. UI uses `@clack/prompts`.
 
@@ -30,5 +30,6 @@ npm run fallow     # must report no issues
 - Never use `--force` in the confirmed merged-cleanup step. Forcing is only for items the user explicitly selected.
 - Use Node-strippable TypeScript (no enums/namespaces/parameter properties) and `.ts` import extensions
   (`scripts/build.ts` rewrites them to `.js` in `dist/`).
-- Keep `scripts/build.ts` dependency-free: `npm install -g` from git runs `prepare` without dev dependencies.
+- After editing `src/`, run `npm run build` and commit `dist/`. Never edit `dist/` by hand. Don't add a `prepare`
+  script, because it breaks `npm install -g` from git.
 - Don't add dependencies, config files or abstractions unless a task needs them. fallow will flag dead code.

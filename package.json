@@ -12,11 +12,11 @@
     "dist"
   ],
   "scripts": {
+    "build": "node --disable-warning=ExperimentalWarning scripts/build.ts",
     "start": "node src/cli.ts",
     "test": "node --test --experimental-test-coverage --test-coverage-include='src/**' --test-coverage-include='scripts/**' --test-coverage-branches=100 --test-coverage-lines=100 --test-coverage-functions=100 'test/*.test.ts'",
     "typecheck": "tsc --noEmit",
-    "fallow": "fallow",
-    "prepare": "node --disable-warning=ExperimentalWarning scripts/build.ts"
+    "fallow": "fallow"
   },
   "dependencies": {
     "@clack/prompts": "^1.9.0"
